@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Recherche Open Library — Médiathèque{% endblock %}
+
+{% block body %}
+    <h1 class="mb-4">Recherche par ISBN (Open Library)</h1>
+
+    <div class="row g-4">
+        <div class="col-md-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white fw-bold">Rechercher un livre</div>
+                <div class="card-body">
+                    {{ form_start(form) }}
+                        {{ form_widget(form) }}
+                        <button type="submit" class="btn btn-primary mt-3">
+                            <i class="bi bi-search me-1"></i>Rechercher
+                        </button>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            {% if searched %}
+                {% if resultat %}
+                    <div class="card shadow-sm border-success">
+                        <div class="card-header bg-success text-white fw-bold">
+                            Résultat trouvé sur Open Library
+                        </div>
+                        <div class="card-body">
+                            <h4 class="card-title">{{ resultat.titre }}</h4>
+                            <p class="mb-2">
+                                <strong>Auteur(s) :</strong>
+                                {% if resultat.auteurs is not empty %}
+                                    {{ resultat.auteurs|join(', ') }}
+                                {% else %}
+                                    Non renseigné
+                                {% endif %}
+                            </p>
+                            <p class="mb-2">
+                                <strong>ISBN :</strong> <code>{{ resultat.isbn }}</code>
+                            </p>
+                            {% if resultat.date_publication %}
+                                <p class="mb-2">
+                                    <strong>Date de publication :</strong> {{ resultat.date_publication }}
+                                </p>
+                            {% endif %}
+                            {% if resultat.editeurs is not empty %}
+                                <p class="mb-0">
+                                    <strong>Éditeur(s) :</strong> {{ resultat.editeurs|join(', ') }}
+                                </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning shadow-sm">
+                        Aucun ouvrage trouvé sur Open Library pour l'ISBN <code>{{ isbn }}</code>.
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="alert alert-info shadow-sm">
+                    Saisissez un code ISBN pour interroger l'API Open Library.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

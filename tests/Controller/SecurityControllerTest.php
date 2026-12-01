@@ -27,7 +27,7 @@ class SecurityControllerTest extends WebTestCase
     {
         $client = static::createClient();
 
-        foreach (['/dashboard', '/pret', '/reservation', '/retard', '/espace'] as $route) {
+        foreach (['/dashboard', '/pret', '/reservation', '/retard', '/espace', '/admin/openlibrary/recherche'] as $route) {
             $client->request('GET', $route);
             self::assertResponseRedirects('/login');
             self::assertResponseStatusCodeSame(302);
