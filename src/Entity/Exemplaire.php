@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Enum\EtatExemplaire;
 use App\Enum\Site;
+use App\Enum\StatutExemplaire;
 use App\Repository\ExemplaireRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -23,6 +24,9 @@ class Exemplaire
     #[ORM\Column(enumType: EtatExemplaire::class)]
     private ?EtatExemplaire $etat = null;
 
+    #[ORM\Column(enumType: StatutExemplaire::class)]
+    private StatutExemplaire $statut = StatutExemplaire::DISPONIBLE;
+
     #[ORM\Column(enumType: Site::class)]
     private ?Site $site = null;
 
@@ -36,9 +40,23 @@ class Exemplaire
     #[ORM\OneToMany(targetEntity: Pret::class, mappedBy: 'exemplaire')]
     private Collection $prets;
 
+    /**
+     * @var Collection<int, HistoriqueEtatExemplaire>
+     */
+    #[ORM\OneToMany(targetEntity: HistoriqueEtatExemplaire::class, mappedBy: 'exemplaire')]
+    private Collection $historiquesEtat;
+
+    /**
+     * @var Collection<int, Transfert>
+     */
+    #[ORM\OneToMany(targetEntity: Transfert::class, mappedBy: 'exemplaire')]
+    private Collection $transferts;
+
     public function __construct()
     {
         $this->prets = new ArrayCollection();
+        $this->historiquesEtat = new ArrayCollection();
+        $this->transferts = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -119,6 +137,54 @@ class Exemplaire
             if ($pret->getExemplaire() === $this) {
                 $pret->setExemplaire(null);
             }
+        }
+
+        return $this;
+    }
+
+    public function getStatut(): StatutExemplaire
+    {
+        return $this->statut;
+    }
+
+    public function setStatut(StatutExemplaire $statut): static
+    {
+        $this->statut = $statut;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, HistoriqueEtatExemplaire>
+     */
+    public function getHistoriquesEtat(): Collection
+    {
+        return $this->historiquesEtat;
+    }
+
+    public function addHistoriqueEtat(HistoriqueEtatExemplaire $historique): static
+    {
+        if (!$this->historiquesEtat->contains($historique)) {
+            $this->historiquesEtat->add($historique);
+            $historique->setExemplaire($this);
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Transfert>
+     */
+    public function getTransferts(): Collection
+    {
+        return $this->transferts;
+    }
+
+    public function addTransfert(Transfert $transfert): static
+    {
+        if (!$this->transferts->contains($transfert)) {
+            $this->transferts->add($transfert);
+            $transfert->setExemplaire($this);
         }
 
         return $this;

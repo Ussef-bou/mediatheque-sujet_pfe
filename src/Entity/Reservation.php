@@ -34,6 +34,17 @@ class Reservation
     #[ORM\JoinColumn(nullable: false)]
     private ?Oeuvre $oeuvre = null;
 
+    #[ORM\ManyToOne(inversedBy: 'reservations')]
+    #[ORM\JoinColumn(nullable: true)]
+    private ?Edition $edition = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true)]
+    private ?Exemplaire $exemplaire_attribue = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTime $date_annulation = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -107,6 +118,45 @@ class Reservation
     public function setOeuvre(?Oeuvre $oeuvre): static
     {
         $this->oeuvre = $oeuvre;
+
+        return $this;
+    }
+
+    public function getEdition(): ?Edition
+    {
+        return $this->edition;
+    }
+
+    public function setEdition(?Edition $edition): static
+    {
+        $this->edition = $edition;
+        if ($edition !== null && $this->oeuvre === null && $edition->getOeuvre() !== null) {
+            $this->oeuvre = $edition->getOeuvre();
+        }
+
+        return $this;
+    }
+
+    public function getExemplaireAttribue(): ?Exemplaire
+    {
+        return $this->exemplaire_attribue;
+    }
+
+    public function setExemplaireAttribue(?Exemplaire $exemplaire_attribue): static
+    {
+        $this->exemplaire_attribue = $exemplaire_attribue;
+
+        return $this;
+    }
+
+    public function getDateAnnulation(): ?\DateTime
+    {
+        return $this->date_annulation;
+    }
+
+    public function setDateAnnulation(?\DateTimeInterface $date_annulation): static
+    {
+        $this->date_annulation = $date_annulation !== null ? \DateTime::createFromInterface($date_annulation) : null;
 
         return $this;
     }

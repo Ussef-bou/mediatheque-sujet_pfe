@@ -24,6 +24,9 @@ class Formule
     #[ORM\Column]
     private ?int $duree_pret_jours = null;
 
+    #[ORM\Column]
+    private int $max_renouvellements = 2;
+
     /**
      * @var Collection<int, Adherent>
      */
@@ -102,6 +105,18 @@ class Formule
                 $adherent->setFormule(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getMaxRenouvellements(): int
+    {
+        return $this->max_renouvellements;
+    }
+
+    public function setMaxRenouvellements(int $max_renouvellements): static
+    {
+        $this->max_renouvellements = $max_renouvellements;
 
         return $this;
     }

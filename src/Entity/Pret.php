@@ -26,6 +26,12 @@ class Pret
     #[ORM\Column(enumType: StatutPret::class)]
     private ?StatutPret $statut = null;
 
+    #[ORM\Column]
+    private int $nb_renouvellements = 0;
+
+    #[ORM\OneToOne(mappedBy: 'pret')]
+    private ?Penalite $penalite = null;
+
     #[ORM\ManyToOne(inversedBy: 'prets')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Adherent $adherent = null;
@@ -107,6 +113,37 @@ class Pret
     public function setExemplaire(?Exemplaire $exemplaire): static
     {
         $this->exemplaire = $exemplaire;
+
+        return $this;
+    }
+
+    public function getNbRenouvellements(): int
+    {
+        return $this->nb_renouvellements;
+    }
+
+    public function setNbRenouvellements(int $nb_renouvellements): static
+    {
+        $this->nb_renouvellements = $nb_renouvellements;
+
+        return $this;
+    }
+
+    public function incrementerRenouvellements(): static
+    {
+        $this->nb_renouvellements++;
+
+        return $this;
+    }
+
+    public function getPenalite(): ?Penalite
+    {
+        return $this->penalite;
+    }
+
+    public function setPenalite(?Penalite $penalite): static
+    {
+        $this->penalite = $penalite;
 
         return $this;
     }

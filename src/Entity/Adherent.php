@@ -44,6 +44,12 @@ class Adherent implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?\DateTime $date_inscription = null;
 
+    #[ORM\Column]
+    private bool $actif = true;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTime $date_expiration_abonnement = null;
+
     #[ORM\ManyToOne(inversedBy: 'adherents')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Formule $formule = null;
@@ -60,10 +66,17 @@ class Adherent implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: Reservation::class, mappedBy: 'adherent')]
     private Collection $reservations;
 
+    /**
+     * @var Collection<int, Penalite>
+     */
+    #[ORM\OneToMany(targetEntity: Penalite::class, mappedBy: 'adherent')]
+    private Collection $penalites;
+
     public function __construct()
     {
         $this->prets = new ArrayCollection();
         $this->reservations = new ArrayCollection();
+        $this->penalites = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -264,6 +277,67 @@ class Adherent implements UserInterface, PasswordAuthenticatedUserInterface
             if ($reservation->getAdherent() === $this) {
                 $reservation->setAdherent(null);
             }
+        }
+
+        return $this;
+    }
+
+    public function isActif(): bool
+    {
+        return $this->actif;
+    }
+
+    public function setActif(bool $actif): static
+    {
+        $this->actif = $actif;
+
+        return $this;
+    }
+
+    public function getDateExpirationAbonnement(): ?\DateTime
+    {
+        return $this->date_expiration_abonnement;
+    }
+
+    public function setDateExpirationAbonnement(?\DateTimeInterface $date_expiration_abonnement): static
+    {
+        $this->date_expiration_abonnement = $date_expiration_abonnement !== null
+            ? \DateTime::createFromInterface($date_expiration_abonnement)
+            : null;
+
+        return $this;
+    }
+
+    public function estAbonnementValide(?\DateTimeInterface $reference = null): bool
+    {
+        if (!$this->actif || $this->formule === null) {
+            return false;
+        }
+
+        if ($this->date_expiration_abonnement === null) {
+            return true;
+        }
+
+        $utc = new \DateTimeZone('UTC');
+        $ref = new \DateTimeImmutable(($reference ?? new \DateTimeImmutable('today'))->format('Y-m-d'), $utc);
+        $exp = new \DateTimeImmutable($this->date_expiration_abonnement->format('Y-m-d'), $utc);
+
+        return $ref <= $exp;
+    }
+
+    /**
+     * @return Collection<int, Penalite>
+     */
+    public function getPenalites(): Collection
+    {
+        return $this->penalites;
+    }
+
+    public function addPenalite(Penalite $penalite): static
+    {
+        if (!$this->penalites->contains($penalite)) {
+            $this->penalites->add($penalite);
+            $penalite->setAdherent($this);
         }
 
         return $this;
