@@ -17,9 +17,15 @@ use App\Enum\StatutPret;
 use App\Enum\StatutReservation;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class AppFixtures extends Fixture
 {
+    public function __construct(
+        private readonly UserPasswordHasherInterface $passwordHasher,
+    ) {
+    }
+
     public function load(ObjectManager $manager): void
     {
         // 1. 3 Formules
@@ -170,7 +176,9 @@ class AppFixtures extends Fixture
                 ->setNom($nom)
                 ->setPrenom($prenom)
                 ->setDateInscription($dateInscription)
-                ->setFormule($formules[$i % count($formules)]);
+                ->setFormule($formules[$i % count($formules)])
+                ->setRoles($i === 0 ? ['ROLE_BIBLIOTHECAIRE'] : ['ROLE_ADHERENT']);
+            $adherent->setPassword($this->passwordHasher->hashPassword($adherent, 'password'));
             $manager->persist($adherent);
             $adherents[] = $adherent;
         }
