@@ -177,7 +177,11 @@ class AppFixtures extends Fixture
                 ->setPrenom($prenom)
                 ->setDateInscription($dateInscription)
                 ->setFormule($formules[$i % count($formules)])
-                ->setRoles($i === 0 ? ['ROLE_BIBLIOTHECAIRE'] : ['ROLE_ADHERENT']);
+                ->setRoles(match ($i) {
+                    0 => ['ROLE_BIBLIOTHECAIRE'],
+                    1 => ['ROLE_ADMIN'],
+                    default => ['ROLE_ADHERENT'],
+                });
             $adherent->setPassword($this->passwordHasher->hashPassword($adherent, 'password'));
             $manager->persist($adherent);
             $adherents[] = $adherent;
