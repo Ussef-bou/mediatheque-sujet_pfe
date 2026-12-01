@@ -2,9 +2,8 @@
 
 namespace App\Controller;
 
-use App\Enum\StatutPret;
-use App\Enum\StatutReservation;
 use App\Repository\AdherentRepository;
+use App\Repository\ExemplaireRepository;
 use App\Repository\OeuvreRepository;
 use App\Repository\PretRepository;
 use App\Repository\ReservationRepository;
@@ -19,16 +18,24 @@ class DashboardController extends AbstractController
     #[Route('/dashboard', name: 'app_dashboard')]
     #[Route('/admin', name: 'app_admin')]
     public function index(
+        ExemplaireRepository $exemplaireRepository,
         PretRepository $pretRepository,
         AdherentRepository $adherentRepository,
         OeuvreRepository $oeuvreRepository,
         ReservationRepository $reservationRepository,
     ): Response {
         return $this->render('dashboard/index.html.twig', [
-            'totalPretsEnCours' => $pretRepository->count(['statut' => StatutPret::EN_COURS]),
+            'totalExemplaires' => $exemplaireRepository->countTotal(),
+            'exemplairesDisponibles' => $exemplaireRepository->countDisponibles(),
+            'totalPretsEnCours' => $pretRepository->countActifs(),
+            'totalRetards' => $pretRepository->countEnRetard(),
+            'totalReservationsEnAttente' => $reservationRepository->countEnAttente(),
             'totalAdherents' => $adherentRepository->count([]),
+            'totalAdherentsActifs' => $adherentRepository->countActifs(),
             'totalOeuvres' => $oeuvreRepository->count([]),
-            'totalReservationsEnAttente' => $reservationRepository->count(['statut' => StatutReservation::EN_ATTENTE]),
+            'topDocuments' => $pretRepository->findTopOeuvresEmpruntees(5),
+            'documentsJamaisEmpruntes' => $oeuvreRepository->findOeuvresJamaisEmpruntees(10),
+            'repartitionParSite' => $exemplaireRepository->countRepartitionParSite(),
         ]);
     }
 }

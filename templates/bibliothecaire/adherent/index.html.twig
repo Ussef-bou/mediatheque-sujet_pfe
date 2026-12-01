@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Suivi des adhérents — Médiathèque{% endblock %}
+
+{% block body %}
+    <h1 class="mb-4">Recherche et suivi des adhérents</h1>
+
+    <form method="get" action="{{ path('app_bibliothecaire_adherent_index') }}" class="row g-2 mb-4">
+        <div class="col-md-8 col-lg-6">
+            <input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Numéro adhérent, nom, prénom ou e-mail...">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-search me-1"></i>Rechercher
+            </button>
+        </div>
+        {% if query is not empty %}
+            <div class="col-auto">
+                <a href="{{ path('app_bibliothecaire_adherent_index') }}" class="btn btn-outline-secondary">Réinitialiser</a>
+            </div>
+        {% endif %}
+    </form>
+
+    <div class="table-responsive bg-white rounded shadow-sm p-3 border">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Numéro</th>
+                    <th>Nom complet</th>
+                    <th>E-mail</th>
+                    <th>Formule</th>
+                    <th>Statut</th>
+                    <th class="text-end">Dossier</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for adherent in adherents %}
+                    <tr>
+                        <td><code>{{ adherent.numeroAdherent }}</code></td>
+                        <td class="fw-semibold">{{ adherent.prenom }} {{ adherent.nom }}</td>
+                        <td>{{ adherent.email }}</td>
+                        <td>{{ adherent.formule ? adherent.formule.nom : '—' }}</td>
+                        <td>
+                            <span class="badge {{ adherent.estAbonnementValide() ? 'bg-success' : 'bg-danger' }}">
+                                {{ adherent.estAbonnementValide() ? 'Valide' : 'Invalide / Expiré' }}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <a href="{{ path('app_bibliothecaire_adherent_show', {'id': adherent.id}) }}" class="btn btn-sm btn-outline-primary">
+                                Prêts &amp; pénalités
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">Aucun adhérent trouvé.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

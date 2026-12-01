@@ -58,6 +58,10 @@
                                     Gestion
                                 </a>
                                 <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="{{ path('app_bibliothecaire_adherent_index') }}">Suivi adhérents</a></li>
+                                    <li><a class="dropdown-item" href="{{ path('app_incident_index') }}">Incidents exemplaires</a></li>
+                                    <li><a class="dropdown-item" href="{{ path('app_transfert_index') }}">Transferts inter-sites</a></li>
+                                    <li><hr class="dropdown-divider"></li>
                                     <li><a class="dropdown-item" href="{{ path('app_oeuvre_index') }}">Œuvres</a></li>
                                     <li><a class="dropdown-item" href="{{ path('app_auteur_index') }}">Auteurs</a></li>
                                     <li><a class="dropdown-item" href="{{ path('app_edition_index') }}">Éditions</a></li>
@@ -65,7 +69,7 @@
                                     <li><a class="dropdown-item" href="{{ path('app_openlibrary_recherche') }}">Open Library (ISBN)</a></li>
                                     {% if is_granted('ROLE_ADMIN') %}
                                         <li><hr class="dropdown-divider"></li>
-                                        <li><a class="dropdown-item" href="{{ path('app_adherent_index') }}">Adhérents</a></li>
+                                        <li><a class="dropdown-item" href="{{ path('app_adherent_index') }}">Adhérents (Admin)</a></li>
                                         <li><a class="dropdown-item" href="{{ path('app_formule_index') }}">Formules</a></li>
                                     {% endif %}
                                 </ul>

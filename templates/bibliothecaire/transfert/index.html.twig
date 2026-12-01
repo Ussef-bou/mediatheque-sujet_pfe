@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Transferts inter-médiathèques — Médiathèque{% endblock %}
+
+{% block body %}
+    <h1 class="mb-4">Transferts inter-médiathèques</h1>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white fw-bold">Demander un transfert</div>
+                <div class="card-body">
+                    {{ form_start(form) }}
+                        {{ form_widget(form) }}
+                        <button type="submit" class="btn btn-primary mt-3 w-100">Créer la demande</button>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white fw-bold">Suivi des transferts ({{ transferts|length }})</div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Exemplaire</th>
+                                <th>Trajet</th>
+                                <th>Demande</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for transfert in transferts %}
+                                <tr>
+                                    <td>{{ transfert.id }}</td>
+                                    <td><code>{{ transfert.exemplaire.codeBarre }}</code></td>
+                                    <td>{{ transfert.siteOrigine.value }} → {{ transfert.siteDestination.value }}</td>
+                                    <td>{{ transfert.dateDemande|date('d/m/Y H:i') }}</td>
+                                    <td>
+                                        {% set badge = transfert.statut.value == 'RECU' ? 'bg-success' : (transfert.statut.value == 'ANNULE' ? 'bg-secondary' : 'bg-info text-dark') %}
+                                        <span class="badge {{ badge }}">{{ transfert.statut.value }}</span>
+                                    </td>
+                                    <td>
+                                        {% if transfert.statut.value == 'DEMANDE' %}
+                                            <form method="post" action="{{ path('app_transfert_expedier', {'id': transfert.id}) }}" class="d-inline">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('transfert_expedier' ~ transfert.id) }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-primary">Expédier</button>
+                                            </form>
+                                            <form method="post" action="{{ path('app_transfert_annuler', {'id': transfert.id}) }}" class="d-inline">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('transfert_annuler' ~ transfert.id) }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Annuler</button>
+                                            </form>
+                                        {% elseif transfert.statut.value == 'EXPEDIE' %}
+                                            <form method="post" action="{{ path('app_transfert_recevoir', {'id': transfert.id}) }}" class="d-inline">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('transfert_recevoir' ~ transfert.id) }}">
+                                                <button type="submit" class="btn btn-sm btn-success">Réceptionner</button>
+                                            </form>
+                                        {% else %}
+                                            —
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-3">Aucun transfert enregistré.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

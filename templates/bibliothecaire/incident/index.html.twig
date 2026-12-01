@@ -1,0 +1,92 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Incidents exemplaires — Médiathèque{% endblock %}
+
+{% block body %}
+    <h1 class="mb-4">Gestion des exemplaires perdus ou endommagés</h1>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white fw-bold">Exemplaires du réseau ({{ exemplaires|length }})</div>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Code-barres</th>
+                        <th>Œuvre</th>
+                        <th>Site</th>
+                        <th>État physique</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exemplaire in exemplaires %}
+                        <tr>
+                            <td><code>{{ exemplaire.codeBarre }}</code></td>
+                            <td>{{ exemplaire.edition.oeuvre.titre }}</td>
+                            <td>{{ exemplaire.site.value }}</td>
+                            <td>{{ exemplaire.etat.value }}</td>
+                            <td>
+                                {% set badge = exemplaire.statut.value == 'DISPONIBLE' ? 'bg-success' : (exemplaire.statut.value in ['PERDU', 'ENDOMMAGE'] ? 'bg-danger' : 'bg-warning text-dark') %}
+                                <span class="badge {{ badge }}">{{ exemplaire.statut.value }}</span>
+                            </td>
+                            <td>
+                                {% if exemplaire.statut.value in ['ENDOMMAGE', 'PERDU'] %}
+                                    <form method="post" action="{{ path('app_incident_remettre', {'id': exemplaire.id}) }}" class="d-inline">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('incident_remettre' ~ exemplaire.id) }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-success">Remettre en service</button>
+                                    </form>
+                                {% else %}
+                                    <form method="post" action="{{ path('app_incident_endommage', {'id': exemplaire.id}) }}" class="d-inline">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('incident_endommage' ~ exemplaire.id) }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-warning">Endommagé</button>
+                                    </form>
+                                    <form method="post" action="{{ path('app_incident_perdu', {'id': exemplaire.id}) }}" class="d-inline">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('incident_perdu' ~ exemplaire.id) }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Perdu</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-3">Aucun exemplaire.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white fw-bold">Historique récent des transitions</div>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>Exemplaire</th>
+                        <th>Transition état</th>
+                        <th>Transition statut</th>
+                        <th>Motif</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in historiques %}
+                        <tr>
+                            <td>{{ h.dateEvenement|date('d/m/Y H:i') }}</td>
+                            <td><code>{{ h.exemplaire.codeBarre }}</code></td>
+                            <td>{{ h.ancienEtat.value }} → {{ h.nouvelEtat.value }}</td>
+                            <td>{{ h.ancienStatut.value }} → {{ h.nouveauStatut.value }}</td>
+                            <td>{{ h.motif ?? '—' }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-3">Aucun incident enregistré.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

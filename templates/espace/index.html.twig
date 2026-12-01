@@ -31,6 +31,7 @@
                                 <th>Début</th>
                                 <th>Retour prévu</th>
                                 <th>Statut</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -45,10 +46,20 @@
                                             {{ pret.statut.value }}
                                         </span>
                                     </td>
+                                    <td>
+                                        {% if pret.statut.value == 'EN_COURS' %}
+                                            <form method="post" action="{{ path('app_espace_pret_renouveler', {'id': pret.id}) }}" class="d-inline">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('espace_renouveler' ~ pret.id) }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-primary">Renouveler</button>
+                                            </form>
+                                        {% else %}
+                                            —
+                                        {% endif %}
+                                    </td>
                                 </tr>
                             {% else %}
                                 <tr>
-                                    <td colspan="5" class="text-center text-muted py-3">Vous n'avez aucun prêt enregistré.</td>
+                                    <td colspan="6" class="text-center text-muted py-3">Vous n'avez aucun prêt enregistré.</td>
                                 </tr>
                             {% endfor %}
                         </tbody>
@@ -58,21 +69,56 @@
         </div>
 
         <div class="col-lg-5">
-            <div class="card shadow-sm border-0">
+            <div class="card shadow-sm border-0 mb-4">
                 <div class="card-header bg-white fw-bold">
-                    Mes réservations en attente ({{ reservations|length }})
+                    Mes réservations actives ({{ reservations|length }})
                 </div>
                 <ul class="list-group list-group-flush">
                     {% for reservation in reservations %}
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
                             <div>
                                 <div class="fw-semibold">{{ reservation.oeuvre.titre }}</div>
-                                <small class="text-muted">Demandée le {{ reservation.dateReservation|date('d/m/Y') }}</small>
+                                <small class="text-muted">
+                                    Demandée le {{ reservation.dateReservation|date('d/m/Y') }} —
+                                    <span class="badge {{ reservation.statut.value == 'SERVIE' ? 'bg-success' : 'bg-warning text-dark' }}">
+                                        {{ reservation.statut.value }}
+                                    </span>
+                                    <span class="badge bg-secondary">#{{ reservation.position }}</span>
+                                </small>
                             </div>
-                            <span class="badge bg-warning text-dark">Position #{{ reservation.position }}</span>
+                            <form method="post" action="{{ path('app_espace_reservation_annuler', {'id': reservation.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('espace_annuler' ~ reservation.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Annuler</button>
+                            </form>
                         </li>
                     {% else %}
-                        <li class="list-group-item text-muted text-center py-3">Aucune réservation en attente.</li>
+                        <li class="list-group-item text-muted text-center py-3">Aucune réservation active.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                    <span>Mes pénalités ({{ penalites|length }})</span>
+                    <span class="badge {{ totalPenalites > 0 ? 'bg-danger' : 'bg-success' }}">
+                        Reste dû : {{ totalPenalites|number_format(2, ',', ' ') }} €
+                    </span>
+                </div>
+                <ul class="list-group list-group-flush">
+                    {% for penalite in penalites %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold">{{ penalite.joursRetard }} jour(s) de retard</div>
+                                <small class="text-muted">
+                                    Du {{ penalite.periodeDebut|date('d/m/Y') }} au {{ penalite.periodeFin|date('d/m/Y') }}
+                                </small>
+                            </div>
+                            <span class="badge {{ penalite.payee ? 'bg-success' : 'bg-danger' }}">
+                                {{ penalite.montant|number_format(2, ',', ' ') }} € {{ penalite.payee ? '(Payée)' : '' }}
+                            </span>
+                        </li>
+                    {% else %}
+                        <li class="list-group-item text-muted text-center py-3">Aucune pénalité enregistrée.</li>
                     {% endfor %}
                 </ul>
             </div>

@@ -14,37 +14,116 @@
         {% endif %}
     </div>
 
-    <div class="row g-4">
+    <div class="row g-3 mb-4">
         <div class="col-md-3">
-            <div class="card text-bg-primary shadow-sm h-100 border-0">
+            <div class="card text-bg-dark shadow-sm h-100 border-0">
                 <div class="card-body">
-                    <h5 class="card-title">Prêts en cours</h5>
-                    <p class="display-4 fw-bold mb-0">{{ totalPretsEnCours }}</p>
+                    <h6 class="card-title text-uppercase small">Total exemplaires</h6>
+                    <p class="display-5 fw-bold mb-0">{{ totalExemplaires }}</p>
                 </div>
             </div>
         </div>
         <div class="col-md-3">
             <div class="card text-bg-success shadow-sm h-100 border-0">
                 <div class="card-body">
-                    <h5 class="card-title">Adhérents</h5>
-                    <p class="display-4 fw-bold mb-0">{{ totalAdherents }}</p>
+                    <h6 class="card-title text-uppercase small">Exemplaires disponibles</h6>
+                    <p class="display-5 fw-bold mb-0">{{ exemplairesDisponibles }}</p>
                 </div>
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card text-bg-info shadow-sm h-100 border-0">
+            <div class="card text-bg-primary shadow-sm h-100 border-0">
                 <div class="card-body">
-                    <h5 class="card-title">Œuvres</h5>
-                    <p class="display-4 fw-bold mb-0">{{ totalOeuvres }}</p>
+                    <h6 class="card-title text-uppercase small">Emprunts actifs</h6>
+                    <p class="display-5 fw-bold mb-0">{{ totalPretsEnCours }}</p>
                 </div>
             </div>
         </div>
         <div class="col-md-3">
+            <div class="card text-bg-danger shadow-sm h-100 border-0">
+                <div class="card-body">
+                    <h6 class="card-title text-uppercase small">Retards en cours</h6>
+                    <p class="display-5 fw-bold mb-0">{{ totalRetards }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
             <div class="card text-bg-warning shadow-sm h-100 border-0">
                 <div class="card-body">
-                    <h5 class="card-title">Réservations en attente</h5>
-                    <p class="display-4 fw-bold mb-0">{{ totalReservationsEnAttente }}</p>
+                    <h6 class="card-title text-uppercase small">Réservations en attente</h6>
+                    <p class="display-5 fw-bold mb-0">{{ totalReservationsEnAttente }}</p>
                 </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-bg-info shadow-sm h-100 border-0">
+                <div class="card-body">
+                    <h6 class="card-title text-uppercase small">Adhérents actifs</h6>
+                    <p class="display-5 fw-bold mb-0">{{ totalAdherentsActifs }} <span class="fs-6 fw-normal">/ {{ totalAdherents }}</span></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-white shadow-sm h-100 border">
+                <div class="card-body">
+                    <h6 class="card-title text-uppercase small text-muted">Répartition par site ({{ totalOeuvres }} œuvres)</h6>
+                    <ul class="list-unstyled mb-0 mt-2">
+                        {% for item in repartitionParSite %}
+                            <li class="d-flex justify-content-between py-1">
+                                <span class="fw-semibold">{{ item.site }}</span>
+                                <span class="badge bg-secondary">{{ item.total }} exemplaire(s)</span>
+                            </li>
+                        {% else %}
+                            <li class="text-muted">Aucun exemplaire.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white fw-bold">Top des documents les plus empruntés</div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Document</th>
+                                <th class="text-end">Emprunts</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for doc in topDocuments %}
+                                <tr>
+                                    <td>{{ doc.titre }}</td>
+                                    <td class="text-end"><span class="badge bg-primary">{{ doc.totalEmprunts }}</span></td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted py-3">Aucun emprunt enregistré.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white fw-bold">Documents jamais empruntés</div>
+                <ul class="list-group list-group-flush">
+                    {% for oeuvre in documentsJamaisEmpruntes %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>{{ oeuvre.titre }}</span>
+                            <a href="{{ path('app_catalogue_show', {'id': oeuvre.id}) }}" class="btn btn-sm btn-outline-secondary">Voir</a>
+                        </li>
+                    {% else %}
+                        <li class="list-group-item text-muted text-center py-3">Tous les documents ont déjà été empruntés.</li>
+                    {% endfor %}
+                </ul>
             </div>
         </div>
     </div>

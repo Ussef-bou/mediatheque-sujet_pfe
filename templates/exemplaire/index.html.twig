@@ -20,8 +20,8 @@
             <tr>
                 <td>{{ exemplaire.id }}</td>
                 <td>{{ exemplaire.codeBarre }}</td>
-                <td>{{ exemplaire.etat }}</td>
-                <td>{{ exemplaire.site }}</td>
+                <td>{{ exemplaire.etat ? exemplaire.etat.value : '' }}</td>
+                <td>{{ exemplaire.site ? exemplaire.site.value : '' }}</td>
                 <td>
                     <a href="{{ path('app_exemplaire_show', {'id': exemplaire.id}) }}">show</a>
                     <a href="{{ path('app_exemplaire_edit', {'id': exemplaire.id}) }}">edit</a>

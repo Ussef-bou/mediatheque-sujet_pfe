@@ -90,4 +90,49 @@ class ReservationController extends AbstractController
 
         return $this->redirectToRoute('app_reservation_index');
     }
+
+    #[Route('/{id}/annuler', name: 'app_reservation_annuler', methods: ['POST'])]
+    public function annuler(Reservation $reservation, Request $request, ReservationService $reservationService): Response
+    {
+        if ($this->isCsrfTokenValid('annuler' . $reservation->getId(), $request->getPayload()->getString('_token'))) {
+            try {
+                $reservationService->annulerReservation($reservation);
+                $this->addFlash('success', sprintf('Réservation #%d annulée.', $reservation->getId()));
+            } catch (\DomainException $e) {
+                $this->addFlash('danger', $e->getMessage());
+            }
+        }
+
+        return $this->redirectToRoute('app_reservation_index');
+    }
+
+    #[Route('/{id}/expirer', name: 'app_reservation_expirer', methods: ['POST'])]
+    public function expirer(Reservation $reservation, Request $request, ReservationService $reservationService): Response
+    {
+        if ($this->isCsrfTokenValid('expirer' . $reservation->getId(), $request->getPayload()->getString('_token'))) {
+            $promue = $reservationService->expirerReservation($reservation);
+            if ($reservation->getStatut()->value === 'EXPIREE') {
+                $msg = sprintf('Réservation #%d marquée comme expirée.', $reservation->getId());
+                if ($promue !== null) {
+                    $msg .= sprintf(' Réservation #%d servie en remplacement.', $promue->getId());
+                }
+                $this->addFlash('success', $msg);
+            } else {
+                $this->addFlash('warning', 'Cette réservation n\'est pas expirée (pas de date d\'expiration dépassée).');
+            }
+        }
+
+        return $this->redirectToRoute('app_reservation_index');
+    }
+
+    #[Route('/expirer-tout', name: 'app_reservation_expirer_tout', methods: ['POST'])]
+    public function expirerTout(Request $request, ReservationService $reservationService): Response
+    {
+        if ($this->isCsrfTokenValid('expirer_tout', $request->getPayload()->getString('_token'))) {
+            $count = $reservationService->expirerReservations();
+            $this->addFlash('info', sprintf('%d réservation(s) expirée(s) traitée(s).', $count));
+        }
+
+        return $this->redirectToRoute('app_reservation_index');
+    }
 }

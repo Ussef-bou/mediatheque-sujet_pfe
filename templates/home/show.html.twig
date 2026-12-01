@@ -26,7 +26,23 @@
                         {% endif %}
                     </p>
                 </div>
-                <span class="badge bg-primary fs-6">{{ oeuvre.editions|length }} édition(s)</span>
+                <div class="d-flex flex-column align-items-end gap-2">
+                    <span class="badge {{ disponiblesCount > 0 ? 'bg-success' : 'bg-secondary' }} fs-6">
+                        {{ disponiblesCount }} exemplaire(s) disponible(s)
+                    </span>
+                    {% if disponiblesCount == 0 and is_granted('ROLE_MEMBER') %}
+                        {% if dejaReservee %}
+                            <span class="badge bg-info text-dark">Déjà réservé par vous</span>
+                        {% else %}
+                            <form method="post" action="{{ path('app_espace_reserver', {'id': oeuvre.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('reserver' ~ oeuvre.id) }}">
+                                <button type="submit" class="btn btn-warning btn-sm fw-semibold">
+                                    <i class="bi bi-bookmark-plus me-1"></i>Réserver
+                                </button>
+                            </form>
+                        {% endif %}
+                    {% endif %}
+                </div>
             </div>
         </div>
     </div>

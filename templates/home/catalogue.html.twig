@@ -3,10 +3,26 @@
 {% block title %}Catalogue — Médiathèque{% endblock %}
 
 {% block body %}
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <h1 class="mb-0">Catalogue des œuvres</h1>
-        <span class="text-muted small">{{ oeuvres|length }} œuvre(s) référencée(s)</span>
+        <span class="text-muted small">{{ totalItems }} œuvre(s) trouvée(s)</span>
     </div>
+
+    <form method="get" action="{{ path('app_catalogue') }}" class="row g-2 mb-4">
+        <div class="col-md-8 col-lg-6">
+            <input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Rechercher par titre, auteur ou ISBN...">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-search me-1"></i>Rechercher
+            </button>
+        </div>
+        {% if query is not empty %}
+            <div class="col-auto">
+                <a href="{{ path('app_catalogue') }}" class="btn btn-outline-secondary">Réinitialiser</a>
+            </div>
+        {% endif %}
+    </form>
 
     <div class="table-responsive bg-white rounded shadow-sm p-3 border">
         <table class="table table-hover align-middle mb-0">
@@ -16,11 +32,13 @@
                     <th>Année</th>
                     <th>Auteurs</th>
                     <th>Éditions</th>
+                    <th>Disponibilité</th>
                     <th class="text-end">Action</th>
                 </tr>
             </thead>
             <tbody>
                 {% for oeuvre in oeuvres %}
+                    {% set nbDispo = disponibilites[oeuvre.id] ?? 0 %}
                     <tr>
                         <td class="fw-semibold">
                             <a href="{{ path('app_catalogue_show', {'id': oeuvre.id}) }}" class="text-decoration-none">
@@ -36,6 +54,13 @@
                             {% endfor %}
                         </td>
                         <td>{{ oeuvre.editions|length }} édition(s)</td>
+                        <td>
+                            {% if nbDispo > 0 %}
+                                <span class="badge bg-success">{{ nbDispo }} disponible(s)</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Aucun disponible</span>
+                            {% endif %}
+                        </td>
                         <td class="text-end">
                             <a href="{{ path('app_catalogue_show', {'id': oeuvre.id}) }}" class="btn btn-sm btn-outline-primary">
                                 Fiche document
@@ -44,10 +69,28 @@
                     </tr>
                 {% else %}
                     <tr>
-                        <td colspan="5" class="text-center text-muted py-4">Aucune œuvre enregistrée.</td>
+                        <td colspan="6" class="text-center text-muted py-4">Aucune œuvre ne correspond à votre recherche.</td>
                     </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+
+    {% if totalPages > 1 %}
+        <nav aria-label="Pagination du catalogue" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item {{ currentPage <= 1 ? 'disabled' }}">
+                    <a class="page-link" href="{{ path('app_catalogue', {'q': query, 'page': currentPage - 1}) }}">Précédent</a>
+                </li>
+                {% for p in 1..totalPages %}
+                    <li class="page-item {{ p == currentPage ? 'active' }}">
+                        <a class="page-link" href="{{ path('app_catalogue', {'q': query, 'page': p}) }}">{{ p }}</a>
+                    </li>
+                {% endfor %}
+                <li class="page-item {{ currentPage >= totalPages ? 'disabled' }}">
+                    <a class="page-link" href="{{ path('app_catalogue', {'q': query, 'page': currentPage + 1}) }}">Suivant</a>
+                </li>
+            </ul>
+        </nav>
+    {% endif %}
 {% endblock %}

@@ -3,9 +3,15 @@
 {% block title %}Réservations — Médiathèque{% endblock %}
 
 {% block body %}
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <h1 class="mb-0">Réservations</h1>
-        <a href="{{ path('app_reservation_new') }}" class="btn btn-primary">Nouvelle réservation</a>
+        <div class="d-flex gap-2">
+            <form method="post" action="{{ path('app_reservation_expirer_tout') }}" class="d-inline">
+                <input type="hidden" name="_token" value="{{ csrf_token('expirer_tout') }}">
+                <button type="submit" class="btn btn-outline-warning">Expirer les dépassées</button>
+            </form>
+            <a href="{{ path('app_reservation_new') }}" class="btn btn-primary">Nouvelle réservation</a>
+        </div>
     </div>
 
     <div class="table-responsive bg-white rounded shadow-sm p-3">
@@ -39,6 +45,16 @@
                                 <form method="post" action="{{ path('app_reservation_traiter', {'id': reservation.id}) }}" class="d-inline">
                                     <input type="hidden" name="_token" value="{{ csrf_token('traiter' ~ reservation.id) }}">
                                     <button class="btn btn-sm btn-outline-primary" type="submit">Traiter file</button>
+                                </form>
+                            {% endif %}
+                            {% if reservation.statut.value in ['EN_ATTENTE', 'SERVIE'] %}
+                                <form method="post" action="{{ path('app_reservation_annuler', {'id': reservation.id}) }}" class="d-inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('annuler' ~ reservation.id) }}">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Annuler</button>
+                                </form>
+                                <form method="post" action="{{ path('app_reservation_expirer', {'id': reservation.id}) }}" class="d-inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('expirer' ~ reservation.id) }}">
+                                    <button class="btn btn-sm btn-outline-secondary" type="submit">Expirer</button>
                                 </form>
                             {% else %}
                                 —

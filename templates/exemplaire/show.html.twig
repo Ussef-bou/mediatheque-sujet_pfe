@@ -17,11 +17,11 @@
             </tr>
             <tr>
                 <th>Etat</th>
-                <td>{{ exemplaire.etat }}</td>
+                <td>{{ exemplaire.etat ? exemplaire.etat.value : '' }}</td>
             </tr>
             <tr>
                 <th>Site</th>
-                <td>{{ exemplaire.site }}</td>
+                <td>{{ exemplaire.site ? exemplaire.site.value : '' }}</td>
             </tr>
         </tbody>
     </table>

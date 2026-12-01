@@ -33,6 +33,37 @@ class AdherentRepository extends ServiceEntityRepository implements PasswordUpgr
         $this->getEntityManager()->flush();
     }
 
+    /**
+     * @return Adherent[]
+     */
+    public function search(?string $query): array
+    {
+        $qb = $this->createQueryBuilder('a')
+            ->orderBy('a.nom', 'ASC')
+            ->addOrderBy('a.prenom', 'ASC');
+
+        $trimmed = $query !== null ? trim($query) : '';
+        if ($trimmed !== '') {
+            $like = '%' . mb_strtolower($trimmed) . '%';
+            $qb
+                ->andWhere(
+                    'LOWER(a.numero_adherent) LIKE :q OR LOWER(a.nom) LIKE :q OR LOWER(a.prenom) LIKE :q OR LOWER(a.email) LIKE :q'
+                )
+                ->setParameter('q', $like);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
+    public function countActifs(): int
+    {
+        return (int) $this->createQueryBuilder('a')
+            ->select('COUNT(a.id)')
+            ->andWhere('a.actif = true')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
 //    /**
 //     * @return Adherent[] Returns an array of Adherent objects
 //     */
