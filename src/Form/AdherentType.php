@@ -22,9 +22,9 @@ class AdherentType extends AbstractType
             ->add('email', EmailType::class)
             ->add('roles', ChoiceType::class, [
                 'choices' => [
-                    'Adhérent' => 'ROLE_ADHERENT',
-                    'Bibliothécaire' => 'ROLE_BIBLIOTHECAIRE',
-                    'Administrateur' => 'ROLE_ADMIN',
+                    'Adhérent (ROLE_MEMBER)' => 'ROLE_MEMBER',
+                    'Bibliothécaire (ROLE_LIBRARIAN)' => 'ROLE_LIBRARIAN',
+                    'Administrateur (ROLE_ADMIN)' => 'ROLE_ADMIN',
                 ],
                 'multiple' => true,
                 'expanded' => true,

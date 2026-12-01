@@ -27,10 +27,10 @@
                             <a class="nav-link {{ app.request.attributes.get('_route') == 'app_home' ? 'active' }}" href="{{ path('app_home') }}">Accueil</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ app.request.attributes.get('_route') == 'app_catalogue' ? 'active' }}" href="{{ path('app_catalogue') }}">Catalogue</a>
+                            <a class="nav-link {{ app.request.attributes.get('_route') starts with 'app_catalogue' ? 'active' }}" href="{{ path('app_catalogue') }}">Catalogue</a>
                         </li>
 
-                        {% if is_granted('ROLE_ADHERENT') %}
+                        {% if is_granted('ROLE_MEMBER') %}
                             <li class="nav-item">
                                 <a class="nav-link {{ app.request.attributes.get('_route') == 'app_espace' ? 'active' }}" href="{{ path('app_espace') }}">
                                     <i class="bi bi-person-badge me-1"></i>Espace Adhérent
@@ -38,9 +38,9 @@
                             </li>
                         {% endif %}
 
-                        {% if is_granted('ROLE_BIBLIOTHECAIRE') or is_granted('ROLE_ADMIN') %}
+                        {% if is_granted('ROLE_LIBRARIAN') %}
                             <li class="nav-item">
-                                <a class="nav-link {{ app.request.attributes.get('_route') == 'app_dashboard' ? 'active' }}" href="{{ path('app_dashboard') }}">
+                                <a class="nav-link {{ app.request.attributes.get('_route') in ['app_dashboard', 'app_admin'] ? 'active' }}" href="{{ path('app_dashboard') }}">
                                     <i class="bi bi-speedometer2 me-1"></i>Dashboard
                                 </a>
                             </li>
@@ -55,18 +55,19 @@
                             </li>
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    Administration
+                                    Gestion
                                 </a>
                                 <ul class="dropdown-menu">
                                     <li><a class="dropdown-item" href="{{ path('app_oeuvre_index') }}">Œuvres</a></li>
                                     <li><a class="dropdown-item" href="{{ path('app_auteur_index') }}">Auteurs</a></li>
                                     <li><a class="dropdown-item" href="{{ path('app_edition_index') }}">Éditions</a></li>
                                     <li><a class="dropdown-item" href="{{ path('app_exemplaire_index') }}">Exemplaires</a></li>
-                                    <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item" href="{{ path('app_adherent_index') }}">Adhérents</a></li>
-                                    <li><a class="dropdown-item" href="{{ path('app_formule_index') }}">Formules</a></li>
-                                    <li><hr class="dropdown-divider"></li>
                                     <li><a class="dropdown-item" href="{{ path('app_openlibrary_recherche') }}">Open Library (ISBN)</a></li>
+                                    {% if is_granted('ROLE_ADMIN') %}
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item" href="{{ path('app_adherent_index') }}">Adhérents</a></li>
+                                        <li><a class="dropdown-item" href="{{ path('app_formule_index') }}">Formules</a></li>
+                                    {% endif %}
                                 </ul>
                             </li>
                         {% endif %}
@@ -78,7 +79,9 @@
                                 <span class="navbar-text text-light small">
                                     <i class="bi bi-person-circle me-1"></i>
                                     {{ app.user.prenom }} {{ app.user.nom }}
-                                    {% if is_granted('ROLE_BIBLIOTHECAIRE') %}
+                                    {% if is_granted('ROLE_ADMIN') %}
+                                        <span class="badge bg-danger ms-1">Admin</span>
+                                    {% elseif is_granted('ROLE_LIBRARIAN') %}
                                         <span class="badge bg-info text-dark ms-1">Bibliothécaire</span>
                                     {% else %}
                                         <span class="badge bg-secondary ms-1">Adhérent</span>

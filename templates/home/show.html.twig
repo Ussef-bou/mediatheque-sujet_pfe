@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ oeuvre.titre }} — Fiche document{% endblock %}
+
+{% block body %}
+    <div class="mb-3">
+        <a href="{{ path('app_catalogue') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Retour au catalogue
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <div>
+                    <h1 class="h2 mb-2">{{ oeuvre.titre }}</h1>
+                    <p class="text-muted mb-0">
+                        <strong>Auteur(s) :</strong>
+                        {% for auteur in oeuvre.auteurs %}
+                            {{ auteur.prenom }} {{ auteur.nom }}{% if not loop.last %}, {% endif %}
+                        {% else %}
+                            Non renseigné
+                        {% endfor %}
+                        {% if oeuvre.anneeParution %}
+                            — <strong>Parution :</strong> {{ oeuvre.anneeParution }}
+                        {% endif %}
+                    </p>
+                </div>
+                <span class="badge bg-primary fs-6">{{ oeuvre.editions|length }} édition(s)</span>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="h4 mb-3">Éditions et exemplaires par site</h2>
+
+    {% for edition in oeuvre.editions %}
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <strong>Éditeur :</strong> {{ edition.editeur ?? 'Non renseigné' }}
+                    <span class="text-muted ms-3"><strong>ISBN :</strong> <code>{{ edition.isbn }}</code></span>
+                </div>
+                <span class="badge bg-light text-dark border">{{ edition.exemplaires|length }} exemplaire(s)</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Code-barres</th>
+                            <th>Site</th>
+                            <th>État physique</th>
+                            <th>Disponibilité</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for exemplaire in edition.exemplaires %}
+                            <tr>
+                                <td><code>{{ exemplaire.codeBarre }}</code></td>
+                                <td>{{ exemplaire.site.value }}</td>
+                                <td>{{ exemplaire.etat.value }}</td>
+                                <td>
+                                    {% set badgeClass = exemplaire.statut.value == 'DISPONIBLE' ? 'bg-success' : (exemplaire.statut.value == 'EMPRUNTE' ? 'bg-warning text-dark' : 'bg-secondary') %}
+                                    <span class="badge {{ badgeClass }}">{{ exemplaire.statut.value }}</span>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="text-muted text-center py-2">Aucun exemplaire rattaché à cette édition.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-info">Aucune édition référencée pour ce document.</div>
+    {% endfor %}
+{% endblock %}

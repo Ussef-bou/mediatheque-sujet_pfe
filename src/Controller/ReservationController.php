@@ -15,7 +15,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/reservation')]
-#[IsGranted('ROLE_BIBLIOTHECAIRE')]
+#[IsGranted('ROLE_LIBRARIAN')]
 class ReservationController extends AbstractController
 {
     #[Route('', name: 'app_reservation_index', methods: ['GET'])]

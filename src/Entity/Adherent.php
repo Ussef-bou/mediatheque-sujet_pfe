@@ -27,7 +27,7 @@ class Adherent implements UserInterface, PasswordAuthenticatedUserInterface
      * @var list<string> The user roles
      */
     #[ORM\Column]
-    private array $roles = ['ROLE_ADHERENT'];
+    private array $roles = ['ROLE_MEMBER'];
 
     /**
      * @var string|null The hashed password
@@ -126,8 +126,8 @@ class Adherent implements UserInterface, PasswordAuthenticatedUserInterface
     public function getRoles(): array
     {
         $roles = $this->roles;
-        // guarantee every user at least has ROLE_ADHERENT
-        $roles[] = 'ROLE_ADHERENT';
+        // guarantee every user at least has ROLE_MEMBER
+        $roles[] = 'ROLE_MEMBER';
 
         return array_values(array_unique($roles));
     }

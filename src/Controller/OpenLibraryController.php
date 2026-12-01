@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[IsGranted('ROLE_BIBLIOTHECAIRE')]
+#[IsGranted('ROLE_LIBRARIAN')]
 class OpenLibraryController extends AbstractController
 {
     #[Route('/admin/openlibrary/recherche', name: 'app_openlibrary_recherche', methods: ['GET', 'POST'])]

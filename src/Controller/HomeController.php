@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Oeuvre;
 use App\Repository\OeuvreRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,6 +21,14 @@ class HomeController extends AbstractController
     {
         return $this->render('home/catalogue.html.twig', [
             'oeuvres' => $oeuvreRepository->findBy([], ['titre' => 'ASC']),
+        ]);
+    }
+
+    #[Route('/catalogue/{id}', name: 'app_catalogue_show', methods: ['GET'])]
+    public function show(Oeuvre $oeuvre): Response
+    {
+        return $this->render('home/show.html.twig', [
+            'oeuvre' => $oeuvre,
         ]);
     }
 }

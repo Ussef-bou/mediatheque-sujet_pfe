@@ -17,7 +17,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/pret')]
-#[IsGranted('ROLE_BIBLIOTHECAIRE')]
+#[IsGranted('ROLE_LIBRARIAN')]
 class PretController extends AbstractController
 {
     #[Route('', name: 'app_pret_index', methods: ['GET'])]
