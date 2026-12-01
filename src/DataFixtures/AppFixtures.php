@@ -12,6 +12,7 @@ use App\Entity\Pret;
 use App\Entity\Reservation;
 use App\Enum\EtatExemplaire;
 use App\Enum\Site;
+use App\Enum\StatutExemplaire;
 use App\Enum\StatutPret;
 use App\Enum\StatutReservation;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -189,6 +190,7 @@ class AppFixtures extends Fixture
                 ->setStatut(StatutPret::EN_COURS)
                 ->setAdherent($adherent)
                 ->setExemplaire($exemplaire);
+            $exemplaire->setStatut(StatutExemplaire::EMPRUNTE);
             $manager->persist($pret);
         }
 

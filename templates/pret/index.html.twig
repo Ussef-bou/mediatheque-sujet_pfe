@@ -35,6 +35,10 @@
                                 <input type="hidden" name="_token" value="{{ csrf_token('retour' ~ pret.id) }}">
                                 <button class="btn btn-sm btn-success" type="submit">Retourner</button>
                             </form>
+                            <form method="post" action="{{ path('app_pret_renouveler', {'id': pret.id}) }}" class="d-inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('renouveler' ~ pret.id) }}">
+                                <button class="btn btn-sm btn-outline-primary" type="submit">Renouveler</button>
+                            </form>
                         </td>
                     </tr>
                 {% else %}

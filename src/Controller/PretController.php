@@ -7,7 +7,7 @@ use App\Entity\Exemplaire;
 use App\Entity\Pret;
 use App\Enum\StatutPret;
 use App\Repository\PretRepository;
-use App\Service\EmpruntService;
+use App\Service\LoanService;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
@@ -34,7 +34,7 @@ class PretController extends AbstractController
     }
 
     #[Route('/new', name: 'app_pret_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EmpruntService $empruntService): Response
+    public function new(Request $request, LoanService $loanService): Response
     {
         $form = $this->createFormBuilder(['date_debut' => new \DateTime()])
             ->add('adherent', EntityType::class, [
@@ -61,7 +61,7 @@ class PretController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
             try {
-                $empruntService->creerPret(
+                $loanService->emprunter(
                     $data['adherent'],
                     $data['exemplaire'],
                     $data['date_debut']
@@ -80,11 +80,30 @@ class PretController extends AbstractController
     }
 
     #[Route('/{id}/retour', name: 'app_pret_retour', methods: ['POST'])]
-    public function retour(Pret $pret, Request $request, EmpruntService $empruntService): Response
+    public function retour(Pret $pret, Request $request, LoanService $loanService): Response
     {
         if ($this->isCsrfTokenValid('retour' . $pret->getId(), $request->getPayload()->getString('_token'))) {
-            $empruntService->retournerPret($pret, new \DateTime());
-            $this->addFlash('success', sprintf('Le prêt #%d a été marqué comme rendu.', $pret->getId()));
+            try {
+                $loanService->retourner($pret, new \DateTime());
+                $this->addFlash('success', sprintf('Le prêt #%d a été marqué comme rendu.', $pret->getId()));
+            } catch (\DomainException $e) {
+                $this->addFlash('danger', $e->getMessage());
+            }
+        }
+
+        return $this->redirectToRoute('app_pret_index');
+    }
+
+    #[Route('/{id}/renouveler', name: 'app_pret_renouveler', methods: ['POST'])]
+    public function renouveler(Pret $pret, Request $request, LoanService $loanService): Response
+    {
+        if ($this->isCsrfTokenValid('renouveler' . $pret->getId(), $request->getPayload()->getString('_token'))) {
+            try {
+                $loanService->renouveler($pret, new \DateTime());
+                $this->addFlash('success', sprintf('Le prêt #%d a été renouvelé.', $pret->getId()));
+            } catch (\DomainException $e) {
+                $this->addFlash('danger', $e->getMessage());
+            }
         }
 
         return $this->redirectToRoute('app_pret_index');
