@@ -104,7 +104,7 @@ cd projet/mediatheque
 docker compose up -d --build
 ```
 
-L'entrypoint exécute automatiquement les migrations, charge les fixtures et initialise le compte bibliothécaire (`adherent01@mediatheque.fr` / mot de passe `password`).
+L'entrypoint attend MySQL, applique les migrations et charge les fixtures uniquement à la première initialisation de la base. Les comptes de démonstration sont listés dans [INSTALL.md](INSTALL.md).
 L'application est accessible sur `http://localhost:8000` (voir [INSTALL.md](INSTALL.md)).
 
 ### 2. En local (sans Docker)
@@ -148,12 +148,13 @@ Pour tester l'application, utilisez les comptes suivants (créés automatiquemen
 
 | Rôle | Email | Mot de passe | Accès |
 |------|-------|--------------|-------|
-| **Bibliothécaire** (Admin) | `adherent01@mediatheque.fr` | `password` | Dashboard, Prêts, Réservations, Transferts, Open Library, CRUD |
-| **Adhérent** | `adherent02@mediatheque.fr` | `password` | Catalogue, Espace Adhérent, Réservations |
+| **Bibliothécaire** | `adherent01@mediatheque.fr` | `password` | Dashboard, Prêts, Réservations, Transferts, Open Library |
+| **Administrateur** | `adherent02@mediatheque.fr` | `password` | Accès bibliothécaire et fonctions d'administration |
+| **Adhérent** | `adherent03@mediatheque.fr` | `password` | Catalogue, Espace Adhérent, Réservations |
 ## Limites connues et améliorations futures
 
 - **Données de test HTTP en base :** les tests fonctionnels dans `SecurityControllerTest` vérifient les statuts d'accès et redirections ; les scénarios HTTP complets des formulaires métier (`PretController`, `TransfertController`, `ExemplaireIncidentController`) et les tests de concurrence réelle multi-processus sur MySQL restent à ajouter.
 - **Hachage de mot de passe dans le CRUD `Adherent` :** le back-office généré (`AdherentController`) n'applique pas encore `UserPasswordHasherInterface` lors de la création/édition manuelle d'un adhérent (la commande `app:reset-password` est utilisée pour initialiser le compte bibliothécaire).
 - **Consolidation des services Niveau 2 :** `EmpruntService` et `PenaliteService` ont été conservés pour rétrocompatibilité à côté de `LoanService` et `PenaltyService` ; une unification/dépréciation propre peut être envisagée.
-- **Production & observabilité :** `.env.docker` utilise `APP_ENV=dev` pour la démonstration et `entrypoint.sh` recharge les fixtures au démarrage ; en production, basculer sur `APP_ENV=prod`, conditionner les fixtures et ajouter un cache sur les appels `OpenLibraryService`.
+- **Production & observabilité :** `.env.docker` et `compose.yaml` utilisent des secrets de démonstration ; en production, basculer sur `APP_ENV=prod`, injecter des secrets dédiés et ajouter un cache sur les appels `OpenLibraryService`.
 - **Notifications :** envoi d'e-mails (Symfony Mailer) lors de la mise à disposition d'une réservation (`SERVIE`) ou d'un rappel avant échéance de prêt.

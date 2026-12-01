@@ -18,9 +18,9 @@ Périmètre analysé : `src/`, `config/`, `tests/`, `compose.yaml`, `Dockerfile`
 1. **Environnement et secrets Docker (`.env.docker`, `compose.yaml`) :**
    - `.env.docker` définit `APP_ENV=dev` et un `APP_SECRET` fixe de démonstration ; `compose.yaml` contient des mots de passe MySQL en clair (`app_password`, `root_password`).
    - *Action recommandée en production :* passer à `APP_ENV=prod`, injecter `APP_SECRET` et `DATABASE_URL` via secrets/variables d'environnement hors dépôt.
-2. **Rechargement destructif des fixtures au démarrage (`entrypoint.sh`) :**
-   - `entrypoint.sh` exécute `php bin/console doctrine:fixtures:load --no-interaction` à chaque démarrage du conteneur `app`, ce qui purge la base MySQL.
-   - *Action recommandée en production :* conditionner le chargement des fixtures à une base vide (ou le réserver au profil dev/démo).
+2. **Chargement des fixtures Docker (`entrypoint.sh`) — corrigé :**
+   - L'entrypoint charge `AppFixtures` uniquement si la table des adhérents est vide ; les redémarrages conservent les données présentes.
+   - `doctrine:fixtures:load` reste une commande destructive et ne doit être relancée manuellement que pour réinitialiser les données de démonstration.
 
 #### Importants
 1. **Coexistence des services Niveau 2 et Niveau avancé (`src/Service/`) :**
