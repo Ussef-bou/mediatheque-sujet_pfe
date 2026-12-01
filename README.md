@@ -142,7 +142,14 @@ php bin/phpunit
 *(Sous Windows, si `mbstring` n'est pas activé dans `php.ini`, utiliser `php -d extension=mbstring bin/phpunit`.)*
 
 ---
+## Comptes de démonstration
 
+Pour tester l'application, utilisez les comptes suivants (créés automatiquement par les fixtures) :
+
+| Rôle | Email | Mot de passe | Accès |
+|------|-------|--------------|-------|
+| **Bibliothécaire** (Admin) | `adherent01@mediatheque.fr` | `password` | Dashboard, Prêts, Réservations, Transferts, Open Library, CRUD |
+| **Adhérent** | `adherent02@mediatheque.fr` | `password` | Catalogue, Espace Adhérent, Réservations |
 ## Limites connues et améliorations futures
 
 - **Données de test HTTP en base :** les tests fonctionnels dans `SecurityControllerTest` vérifient les statuts d'accès et redirections ; les scénarios HTTP complets des formulaires métier (`PretController`, `TransfertController`, `ExemplaireIncidentController`) et les tests de concurrence réelle multi-processus sur MySQL restent à ajouter.
