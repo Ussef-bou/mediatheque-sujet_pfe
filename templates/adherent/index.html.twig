@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Adherent index{% endblock %}
+
+{% block body %}
+    <h1>Adherent index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Numero_adherent</th>
+                <th>Email</th>
+                <th>Roles</th>
+                <th>Password</th>
+                <th>Nom</th>
+                <th>Prenom</th>
+                <th>Date_inscription</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for adherent in adherents %}
+            <tr>
+                <td>{{ adherent.id }}</td>
+                <td>{{ adherent.numeroAdherent }}</td>
+                <td>{{ adherent.email }}</td>
+                <td>{{ adherent.roles ? adherent.roles|json_encode : '' }}</td>
+                <td>{{ adherent.password }}</td>
+                <td>{{ adherent.nom }}</td>
+                <td>{{ adherent.prenom }}</td>
+                <td>{{ adherent.dateInscription ? adherent.dateInscription|date('Y-m-d H:i:s') : '' }}</td>
+                <td>
+                    <a href="{{ path('app_adherent_show', {'id': adherent.id}) }}">show</a>
+                    <a href="{{ path('app_adherent_edit', {'id': adherent.id}) }}">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="9">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_adherent_new') }}">Create new</a>
+{% endblock %}

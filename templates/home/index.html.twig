@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil — Médiathèque{% endblock %}
+
+{% block body %}
+    <div class="p-5 mb-4 bg-white rounded-3 shadow-sm">
+        <div class="container-fluid py-3">
+            <h1 class="display-5 fw-bold">Réseau de Médiathèques</h1>
+            <p class="col-md-8 fs-5 text-muted">
+                Consultez le catalogue des œuvres, gérez les prêts, les réservations et le suivi des retards sur nos deux sites (Site A et Site B).
+            </p>
+            <div class="d-flex gap-2 flex-wrap">
+                <a class="btn btn-primary btn-lg" href="{{ path('app_catalogue') }}">Voir le catalogue</a>
+                <a class="btn btn-outline-primary btn-lg" href="{{ path('app_dashboard') }}">Tableau de bord</a>
+                {% if not app.user %}
+                    <a class="btn btn-outline-secondary btn-lg" href="{{ path('app_login') }}">Se connecter</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

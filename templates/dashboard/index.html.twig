@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord — Médiathèque{% endblock %}
+
+{% block body %}
+    <h1 class="mb-4">Tableau de bord</h1>
+
+    <div class="row g-4">
+        <div class="col-md-3">
+            <div class="card text-bg-primary shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Prêts en cours</h5>
+                    <p class="display-4 fw-bold mb-0">{{ totalPretsEnCours }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-bg-success shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Adhérents</h5>
+                    <p class="display-4 fw-bold mb-0">{{ totalAdherents }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-bg-info shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Œuvres</h5>
+                    <p class="display-4 fw-bold mb-0">{{ totalOeuvres }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-bg-warning shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Réservations en attente</h5>
+                    <p class="display-4 fw-bold mb-0">{{ totalReservationsEnAttente }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

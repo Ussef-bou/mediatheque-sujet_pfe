@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Prêts en cours — Médiathèque{% endblock %}
+
+{% block body %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-0">Prêts en cours</h1>
+        <a href="{{ path('app_pret_new') }}" class="btn btn-primary">Nouveau prêt</a>
+    </div>
+
+    <div class="table-responsive bg-white rounded shadow-sm p-3">
+        <table class="table table-striped align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Adhérent</th>
+                    <th>Exemplaire</th>
+                    <th>Date début</th>
+                    <th>Date fin prévue</th>
+                    <th>Statut</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pret in prets %}
+                    <tr>
+                        <td>{{ pret.id }}</td>
+                        <td>{{ pret.adherent.prenom }} {{ pret.adherent.nom }} ({{ pret.adherent.numeroAdherent }})</td>
+                        <td><code>{{ pret.exemplaire.codeBarre }}</code> — {{ pret.exemplaire.edition.oeuvre.titre }}</td>
+                        <td>{{ pret.dateDebut|date('d/m/Y') }}</td>
+                        <td>{{ pret.dateFinPrevue|date('d/m/Y') }}</td>
+                        <td><span class="badge bg-primary">{{ pret.statut.value }}</span></td>
+                        <td>
+                            <form method="post" action="{{ path('app_pret_retour', {'id': pret.id}) }}" class="d-inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('retour' ~ pret.id) }}">
+                                <button class="btn btn-sm btn-success" type="submit">Retourner</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">Aucun prêt en cours.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

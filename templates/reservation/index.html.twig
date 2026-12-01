@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Réservations — Médiathèque{% endblock %}
+
+{% block body %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-0">Réservations</h1>
+        <a href="{{ path('app_reservation_new') }}" class="btn btn-primary">Nouvelle réservation</a>
+    </div>
+
+    <div class="table-responsive bg-white rounded shadow-sm p-3">
+        <table class="table table-striped align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Adhérent</th>
+                    <th>Œuvre</th>
+                    <th>Date</th>
+                    <th>Position</th>
+                    <th>Statut</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reservation in reservations %}
+                    <tr>
+                        <td>{{ reservation.id }}</td>
+                        <td>{{ reservation.adherent.prenom }} {{ reservation.adherent.nom }} ({{ reservation.adherent.numeroAdherent }})</td>
+                        <td>{{ reservation.oeuvre.titre }}</td>
+                        <td>{{ reservation.dateReservation|date('d/m/Y H:i') }}</td>
+                        <td><span class="badge bg-secondary">#{{ reservation.position }}</span></td>
+                        <td>
+                            <span class="badge {{ reservation.statut.value == 'EN_ATTENTE' ? 'bg-warning text-dark' : 'bg-success' }}">
+                                {{ reservation.statut.value }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if reservation.statut.value == 'EN_ATTENTE' %}
+                                <form method="post" action="{{ path('app_reservation_traiter', {'id': reservation.id}) }}" class="d-inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('traiter' ~ reservation.id) }}">
+                                    <button class="btn btn-sm btn-outline-primary" type="submit">Traiter file</button>
+                                </form>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">Aucune réservation enregistrée.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

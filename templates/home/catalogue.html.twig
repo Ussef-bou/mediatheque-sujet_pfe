@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Catalogue — Médiathèque{% endblock %}
+
+{% block body %}
+    <h1 class="mb-4">Catalogue des œuvres</h1>
+
+    <div class="table-responsive bg-white rounded shadow-sm p-3">
+        <table class="table table-striped align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Titre</th>
+                    <th>Année</th>
+                    <th>Auteurs</th>
+                    <th>Éditions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for oeuvre in oeuvres %}
+                    <tr>
+                        <td class="fw-semibold">{{ oeuvre.titre }}</td>
+                        <td>{{ oeuvre.anneeParution ?? '—' }}</td>
+                        <td>
+                            {% for auteur in oeuvre.auteurs %}
+                                {{ auteur.prenom }} {{ auteur.nom }}{% if not loop.last %}, {% endif %}
+                            {% else %}
+                                —
+                            {% endfor %}
+                        </td>
+                        <td>{{ oeuvre.editions|length }} édition(s)</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">Aucune œuvre enregistrée.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

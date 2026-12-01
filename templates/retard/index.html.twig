@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Suivi des retards — Médiathèque{% endblock %}
+
+{% block body %}
+    <h1 class="mb-4">Suivi des retards</h1>
+
+    <div class="table-responsive bg-white rounded shadow-sm p-3">
+        <table class="table table-striped align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Adhérent</th>
+                    <th>Œuvre / Exemplaire</th>
+                    <th>Date fin prévue</th>
+                    <th>Jours de retard</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in retards %}
+                    <tr>
+                        <td>{{ item.pret.id }}</td>
+                        <td>{{ item.pret.adherent.prenom }} {{ item.pret.adherent.nom }} ({{ item.pret.adherent.numeroAdherent }})</td>
+                        <td>{{ item.pret.exemplaire.edition.oeuvre.titre }} — <code>{{ item.pret.exemplaire.codeBarre }}</code></td>
+                        <td>{{ item.pret.dateFinPrevue|date('d/m/Y') }}</td>
+                        <td><span class="badge bg-danger">{{ item.joursRetard }} jour(s)</span></td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">Aucun prêt en retard actuellement.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}
