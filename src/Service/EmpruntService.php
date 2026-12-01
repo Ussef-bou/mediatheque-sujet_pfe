@@ -6,6 +6,7 @@ use App\Entity\Adherent;
 use App\Entity\Exemplaire;
 use App\Entity\Pret;
 use App\Enum\EtatExemplaire;
+use App\Enum\StatutExemplaire;
 use App\Enum\StatutPret;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -66,6 +67,7 @@ class EmpruntService
 
         $adherent->addPret($pret);
         $exemplaire->addPret($pret);
+        $exemplaire->setStatut(StatutExemplaire::EMPRUNTE);
 
         if ($this->entityManager !== null) {
             $this->entityManager->persist($pret);
@@ -79,6 +81,7 @@ class EmpruntService
     {
         $pret->setStatut(StatutPret::RENDU);
         $pret->setDateRetourEffective(\DateTime::createFromInterface($dateRetour));
+        $pret->getExemplaire()?->setStatut(StatutExemplaire::DISPONIBLE);
 
         $this->entityManager?->flush();
 
