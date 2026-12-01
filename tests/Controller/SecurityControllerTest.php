@@ -23,6 +23,17 @@ class SecurityControllerTest extends WebTestCase
         self::assertResponseStatusCodeSame(302);
     }
 
+    public function testProtectedRoutesRedirectToLoginWhenUnauthenticated(): void
+    {
+        $client = static::createClient();
+
+        foreach (['/dashboard', '/pret', '/reservation', '/retard', '/espace'] as $route) {
+            $client->request('GET', $route);
+            self::assertResponseRedirects('/login');
+            self::assertResponseStatusCodeSame(302);
+        }
+    }
+
     public function testPublicRoutesReturn200(): void
     {
         $client = static::createClient();

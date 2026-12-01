@@ -3,11 +3,20 @@
 {% block title %}Tableau de bord — Médiathèque{% endblock %}
 
 {% block body %}
-    <h1 class="mb-4">Tableau de bord</h1>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <h1 class="mb-0">Tableau de bord</h1>
+        {% if is_granted('ROLE_BIBLIOTHECAIRE') %}
+            <div class="d-flex gap-2">
+                <a href="{{ path('app_pret_index') }}" class="btn btn-outline-primary btn-sm">Gérer les prêts</a>
+                <a href="{{ path('app_reservation_index') }}" class="btn btn-outline-warning btn-sm">Réservations</a>
+                <a href="{{ path('app_retard_index') }}" class="btn btn-outline-danger btn-sm">Retards</a>
+            </div>
+        {% endif %}
+    </div>
 
     <div class="row g-4">
         <div class="col-md-3">
-            <div class="card text-bg-primary shadow-sm h-100">
+            <div class="card text-bg-primary shadow-sm h-100 border-0">
                 <div class="card-body">
                     <h5 class="card-title">Prêts en cours</h5>
                     <p class="display-4 fw-bold mb-0">{{ totalPretsEnCours }}</p>
@@ -15,7 +24,7 @@
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card text-bg-success shadow-sm h-100">
+            <div class="card text-bg-success shadow-sm h-100 border-0">
                 <div class="card-body">
                     <h5 class="card-title">Adhérents</h5>
                     <p class="display-4 fw-bold mb-0">{{ totalAdherents }}</p>
@@ -23,7 +32,7 @@
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card text-bg-info shadow-sm h-100">
+            <div class="card text-bg-info shadow-sm h-100 border-0">
                 <div class="card-body">
                     <h5 class="card-title">Œuvres</h5>
                     <p class="display-4 fw-bold mb-0">{{ totalOeuvres }}</p>
@@ -31,7 +40,7 @@
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card text-bg-warning shadow-sm h-100">
+            <div class="card text-bg-warning shadow-sm h-100 border-0">
                 <div class="card-body">
                     <h5 class="card-title">Réservations en attente</h5>
                     <p class="display-4 fw-bold mb-0">{{ totalReservationsEnAttente }}</p>

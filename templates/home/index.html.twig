@@ -3,19 +3,64 @@
 {% block title %}Accueil — Médiathèque{% endblock %}
 
 {% block body %}
-    <div class="p-5 mb-4 bg-white rounded-3 shadow-sm">
+    <div class="p-5 mb-4 bg-white rounded-4 shadow-sm border">
         <div class="container-fluid py-3">
-            <h1 class="display-5 fw-bold">Réseau de Médiathèques</h1>
-            <p class="col-md-8 fs-5 text-muted">
-                Consultez le catalogue des œuvres, gérez les prêts, les réservations et le suivi des retards sur nos deux sites (Site A et Site B).
+            <h1 class="display-5 fw-bold text-dark mb-3">Bienvenue à la Médiathèque</h1>
+            <p class="col-md-9 fs-5 text-muted mb-4">
+                Explorez notre catalogue partagé entre le Site A et le Site B, consultez vos emprunts en cours et suivez vos réservations depuis votre espace personnel.
             </p>
-            <div class="d-flex gap-2 flex-wrap">
-                <a class="btn btn-primary btn-lg" href="{{ path('app_catalogue') }}">Voir le catalogue</a>
-                <a class="btn btn-outline-primary btn-lg" href="{{ path('app_dashboard') }}">Tableau de bord</a>
-                {% if not app.user %}
-                    <a class="btn btn-outline-secondary btn-lg" href="{{ path('app_login') }}">Se connecter</a>
-                {% endif %}
+            <div class="d-flex gap-3 flex-wrap">
+                <a class="btn btn-primary btn-lg px-4" href="{{ path('app_catalogue') }}">
+                    <i class="bi bi-journal-bookmark me-2"></i>Voir le catalogue
+                </a>
+                <a class="btn btn-outline-dark btn-lg px-4" href="{{ path('app_login') }}">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+                </a>
+                <a class="btn btn-outline-primary btn-lg px-4" href="{{ path('app_espace') }}">
+                    <i class="bi bi-person-badge me-2"></i>Espace Adhérent
+                </a>
             </div>
         </div>
     </div>
+
+    {% if is_granted('ROLE_BIBLIOTHECAIRE') %}
+        <div class="row g-4 mt-1">
+            <div class="col-md-3">
+                <div class="card shadow-sm h-100 border-0">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-speedometer2 text-primary me-2"></i>Dashboard</h5>
+                        <p class="card-text text-muted small">Vue globale de l'activité du réseau.</p>
+                        <a href="{{ path('app_dashboard') }}" class="btn btn-sm btn-outline-primary">Accéder</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm h-100 border-0">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-arrow-left-right text-success me-2"></i>Prêts</h5>
+                        <p class="card-text text-muted small">Enregistrer un prêt ou un retour.</p>
+                        <a href="{{ path('app_pret_index') }}" class="btn btn-sm btn-outline-success">Gérer les prêts</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm h-100 border-0">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-bookmark-check text-warning me-2"></i>Réservations</h5>
+                        <p class="card-text text-muted small">Traiter les files d'attente.</p>
+                        <a href="{{ path('app_reservation_index') }}" class="btn btn-sm btn-outline-warning">Voir la file</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm h-100 border-0">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-exclamation-triangle text-danger me-2"></i>Retards</h5>
+                        <p class="card-text text-muted small">Suivi des prêts dépassés.</p>
+                        <a href="{{ path('app_retard_index') }}" class="btn btn-sm btn-outline-danger">Consulter</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
 {% endblock %}

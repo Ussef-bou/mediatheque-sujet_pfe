@@ -5,66 +5,94 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}Médiathèque{% endblock %}</title>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
         {% block stylesheets %}{% endblock %}
         {% block javascripts %}
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
     </head>
-    <body class="bg-light">
-        <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <body class="bg-light d-flex flex-column min-vh-100">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
             <div class="container">
-                <a class="navbar-brand fw-bold" href="{{ path('app_home') }}">Médiathèque</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+                <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ path('app_home') }}">
+                    <i class="bi bi-book-half text-info"></i>
+                    <span>Médiathèque</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Menu">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="mainNavbar">
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ path('app_home') }}">Accueil</a>
+                            <a class="nav-link {{ app.request.attributes.get('_route') == 'app_home' ? 'active' }}" href="{{ path('app_home') }}">Accueil</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ path('app_catalogue') }}">Catalogue</a>
+                            <a class="nav-link {{ app.request.attributes.get('_route') == 'app_catalogue' ? 'active' }}" href="{{ path('app_catalogue') }}">Catalogue</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ path('app_espace_adherent') }}">Espace Adhérent</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ path('app_dashboard') }}">Dashboard</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ path('app_pret_index') }}">Prêts</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ path('app_reservation_index') }}">Réservations</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ path('app_retard_index') }}">Retards</a>
-                        </li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                                Admin
-                            </a>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="{{ path('app_oeuvre_index') }}">Œuvres</a></li>
-                                <li><a class="dropdown-item" href="{{ path('app_auteur_index') }}">Auteurs</a></li>
-                                <li><a class="dropdown-item" href="{{ path('app_edition_index') }}">Éditions</a></li>
-                                <li><a class="dropdown-item" href="{{ path('app_exemplaire_index') }}">Exemplaires</a></li>
-                                <li><a class="dropdown-item" href="{{ path('app_adherent_index') }}">Adhérents</a></li>
-                                <li><a class="dropdown-item" href="{{ path('app_formule_index') }}">Formules</a></li>
-                            </ul>
-                        </li>
-                    </ul>
-                    <ul class="navbar-nav ms-auto">
-                        {% if app.user %}
+
+                        {% if is_granted('ROLE_ADHERENT') %}
                             <li class="nav-item">
-                                <span class="navbar-text text-white me-3">{{ app.user.userIdentifier }}</span>
+                                <a class="nav-link {{ app.request.attributes.get('_route') == 'app_espace' ? 'active' }}" href="{{ path('app_espace') }}">
+                                    <i class="bi bi-person-badge me-1"></i>Espace Adhérent
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        {% if is_granted('ROLE_BIBLIOTHECAIRE') or is_granted('ROLE_ADMIN') %}
+                            <li class="nav-item">
+                                <a class="nav-link {{ app.request.attributes.get('_route') == 'app_dashboard' ? 'active' }}" href="{{ path('app_dashboard') }}">
+                                    <i class="bi bi-speedometer2 me-1"></i>Dashboard
+                                </a>
                             </li>
                             <li class="nav-item">
-                                <a class="btn btn-outline-light btn-sm" href="{{ path('app_logout') }}">Déconnexion</a>
+                                <a class="nav-link {{ app.request.attributes.get('_route') starts with 'app_pret' ? 'active' }}" href="{{ path('app_pret_index') }}">Prêts</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ app.request.attributes.get('_route') starts with 'app_reservation' ? 'active' }}" href="{{ path('app_reservation_index') }}">Réservations</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ app.request.attributes.get('_route') == 'app_retard_index' ? 'active' }}" href="{{ path('app_retard_index') }}">Retards</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Administration
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="{{ path('app_oeuvre_index') }}">Œuvres</a></li>
+                                    <li><a class="dropdown-item" href="{{ path('app_auteur_index') }}">Auteurs</a></li>
+                                    <li><a class="dropdown-item" href="{{ path('app_edition_index') }}">Éditions</a></li>
+                                    <li><a class="dropdown-item" href="{{ path('app_exemplaire_index') }}">Exemplaires</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="{{ path('app_adherent_index') }}">Adhérents</a></li>
+                                    <li><a class="dropdown-item" href="{{ path('app_formule_index') }}">Formules</a></li>
+                                </ul>
+                            </li>
+                        {% endif %}
+                    </ul>
+
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+                        {% if app.user %}
+                            <li class="nav-item">
+                                <span class="navbar-text text-light small">
+                                    <i class="bi bi-person-circle me-1"></i>
+                                    {{ app.user.prenom }} {{ app.user.nom }}
+                                    {% if is_granted('ROLE_BIBLIOTHECAIRE') %}
+                                        <span class="badge bg-info text-dark ms-1">Bibliothécaire</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary ms-1">Adhérent</span>
+                                    {% endif %}
+                                </span>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-outline-light btn-sm" href="{{ path('app_logout') }}">
+                                    <i class="bi bi-box-arrow-right me-1"></i>Déconnexion
+                                </a>
                             </li>
                         {% else %}
                             <li class="nav-item">
-                                <a class="btn btn-light btn-sm" href="{{ path('app_login') }}">Se connecter</a>
+                                <a class="btn btn-info btn-sm fw-semibold" href="{{ path('app_login') }}">
+                                    <i class="bi bi-box-arrow-in-right me-1"></i>Se connecter
+                                </a>
                             </li>
                         {% endif %}
                     </ul>
@@ -72,18 +100,24 @@
             </div>
         </nav>
 
-        <main class="container my-4">
+        <main class="container mt-4 mb-5 flex-grow-1">
             {% for label, messages in app.flashes %}
                 {% for message in messages %}
-                    <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
+                    <div class="alert alert-{{ label }} alert-dismissible fade show shadow-sm" role="alert">
                         {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
                     </div>
                 {% endfor %}
             {% endfor %}
 
             {% block body %}{% endblock %}
         </main>
+
+        <footer class="bg-white border-top py-3 text-center text-muted small mt-auto">
+            <div class="container">
+                Réseau de Médiathèques — Site A &amp; Site B
+            </div>
+        </footer>
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     </body>

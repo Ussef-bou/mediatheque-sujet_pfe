@@ -42,6 +42,7 @@ security:
         - { path: ^/login, roles: PUBLIC_ACCESS }
         - { path: ^/catalogue, roles: PUBLIC_ACCESS }
         - { path: ^/$, roles: PUBLIC_ACCESS }
+        - { path: ^/espace, roles: ROLE_ADHERENT }
         - { path: ^/admin, roles: ROLE_BIBLIOTHECAIRE }
 
 when@test:
